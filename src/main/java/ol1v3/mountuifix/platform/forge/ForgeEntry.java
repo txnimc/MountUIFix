@@ -16,7 +16,10 @@ import net.minecraftforge.fml.loading.FMLPaths;
 public final class ForgeEntry implements Platform {
     public ForgeEntry() {
         MountUIFix.init(this);
-        if (isClient()) MountUIFixClient.init();
+        if (isClient()) {
+            MountUIFixClient.init();
+            ForgeClientHooks.register();
+        }
     }
 
     @Override

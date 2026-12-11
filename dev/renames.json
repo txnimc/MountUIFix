@@ -1,1 +1,4 @@
-[]
+[
+  {"regex": "\\bGuiGraphicsExtractor\\b", "to": "GuiGraphics", "when": "<26.1"},
+  {"from": "Lnet/minecraft/client/gui/Hud;", "to": "Lnet/minecraft/client/gui/Gui;", "when": "<26.3"}
+]

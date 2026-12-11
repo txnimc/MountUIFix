@@ -1,18 +1,37 @@
 package ol1v3.mountuifix.playtest;
 
-import ol1v3.mountuifix.platform.Platform;
 import ol1v3.comparator.api.CheckSet;
+import ol1v3.mountuifix.client.MountHud;
 
 /**
- * This mod's playtest checks, run from a script with `java <name> [argument]` (dev/playtest/README.md). This source
- * set (src/playtest) is only part of dev runs: nothing here is in the release jar. It sees all of the mod's code.
- * Comparator calls {@link #register()} once the test world has loaded.
+ * Mount UI Fix's playtest checks (`java <name>` in dev/playtest scripts). Only part of dev runs, never of the release
+ * jar. Each check reads the counters the HUD hooks keep, counted from the last `java mount_mark`.
  */
 public final class Checks implements CheckSet {
+    private static long food, experience, jump;
+
     @Override
     public void register() {
-        // `java mod_loaded` is built into Comparator. Add one check for each feature you want checked in game:
-        ol1v3.comparator.api.Checks.register("platform", () -> ol1v3.comparator.api.Checks.result(Platform.get() != null,
-            "platform " + (Platform.get() == null ? "missing" : Platform.get().loader())));
+        ol1v3.comparator.api.Checks.register("mount_mark", () -> {
+            food = MountHud.foodFrames;
+            experience = MountHud.experienceFrames;
+            jump = MountHud.jumpFrames;
+            return ol1v3.comparator.api.Checks.result(true, "food " + food + ", experience " + experience + ", jump " + jump);
+        });
+        // the hunger bar was drawn while riding
+        ol1v3.comparator.api.Checks.register("mount_food_kept", () -> {
+            long frames = MountHud.foodFrames - food;
+            return ol1v3.comparator.api.Checks.result(frames > 0, frames + " frames with the hunger bar kept");
+        });
+        // the experience bar took the jump bar's place, and the jump bar didn't show
+        ol1v3.comparator.api.Checks.register("mount_experience_kept", () -> {
+            long frames = MountHud.experienceFrames - experience, jumps = MountHud.jumpFrames - jump;
+            return ol1v3.comparator.api.Checks.result(frames > 0 && jumps == 0, frames + " frames with the experience bar, " + jumps + " with the jump bar");
+        });
+        // charging a jump showed the jump bar
+        ol1v3.comparator.api.Checks.register("mount_jump_shown", () -> {
+            long jumps = MountHud.jumpFrames - jump;
+            return ol1v3.comparator.api.Checks.result(jumps > 0, jumps + " frames with the jump bar");
+        });
     }
 }

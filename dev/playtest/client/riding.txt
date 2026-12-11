@@ -1,0 +1,37 @@
+# Riding a saddled horse in survival: the hunger and experience bars stay, the jump bar shows while charging a jump.
+cmd time set 6000
+cmd weather clear
+[>=1.21.11] cmd gamerule advance_time false
+[<1.21.11] cmd gamerule doDaylightCycle false
+cmd difficulty peaceful
+cmd gamemode survival @a
+cmd tp @a 0.5 -60 0.5 -90 0
+cmd xp set @p 15 levels
+cmd xp set @p 20 points
+# every advancement now, so that no "advancement made" toast or chat line covers the HUD later
+cmd advancement grant @a everything
+cmd execute as @e[type=horse] run tp @s 0 -300 0
+[<1.20.5] cmd summon horse 3.5 -60 0.5 {Tame:1b,SaddleItem:{id:"minecraft:saddle",Count:1b},Attributes:[{Name:"generic.max_health",Base:30d}],Health:30f}
+[>=1.20.5 <1.21.5] cmd summon horse 3.5 -60 0.5 {Tame:1b,SaddleItem:{id:"minecraft:saddle",count:1},attributes:[{id:"minecraft:generic.max_health",base:30d}],Health:30f}
+[>=1.21.5] cmd summon horse 3.5 -60 0.5 {Tame:1b,equipment:{saddle:{id:"minecraft:saddle",count:1}},attributes:[{id:"minecraft:max_health",base:30d}],Health:30f}
+wait 260
+java mod_loaded
+shot 01_on_foot
+
+cmd ride @p mount @e[type=horse,limit=1,sort=nearest]
+wait 20
+check riding execute if entity @p[nbt={RootVehicle:{}}]
+java mount_mark
+wait 20
+java mount_food_kept
+java mount_experience_kept
+shot 02_riding
+
+# charging a jump: the jump bar takes the experience bar's place
+java mount_mark
+hold jump 30
+wait 15
+java mount_jump_shown
+shot 03_charging_jump
+wait 40
+
